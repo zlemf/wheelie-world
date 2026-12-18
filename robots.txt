@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://wheelie-world.netlify.app/sitemap.xml
