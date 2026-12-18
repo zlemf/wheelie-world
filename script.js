@@ -659,7 +659,7 @@
     Modal.open(`
       ${popupImg('WHEELIE WORLD', 'popup-img--md')}
       <h2 class="modal__title" id="modalTitle">Оформление заказа</h2>
-      <p class="modal__text">Заполните данные, затем оплатите заказ переводом по СБП.</p>
+      <p class="modal__text">Заполните данные — заказ отправится нам в Telegram.</p>
       <div class="order-summary">
         ${cart.map(l => { const p = byId(l.id); return `<div><span>${esc(p.name)} (${esc(l.size)}) × ${l.qty}</span><span>${money(p.price * l.qty)}</span></div>`; }).join('')}
         <div class="total"><span>Итого</span><span>${money(t.total)}</span></div>
@@ -679,7 +679,7 @@
         <p class="field-error" id="formError" hidden>Заполните имя, телефон, город и адрес доставки</p>
         <div class="modal-actions">
           <button type="submit" class="btn btn--tg btn--lg" data-mode="tg">
-            Перейти к оплате
+            <svg viewBox="0 0 24 24" class="btn__icon"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>Отправить в Telegram
           </button>
         </div>
       </form>`, { opener: $('#cartBtn') });
@@ -704,46 +704,12 @@
       if (!data.name.trim() || !phoneOk || !cityOk || !addressOk) { $('#formError').hidden = false; return; }
       store.set('ws_customer', { name: data.name, phone: data.phone, city: data.city, delivery: data.delivery, address: data.address, zip: data.zip });
 
-      openPayment(data);
-    });
-  });
-
-  /* ---------- Оплата переводом по СБП ---------- */
-  function openPayment(data) {
-    const pay = CFG.payment || {};
-    const total = totals().total;
-    const text = orderText(data) + `\n\n💳 Оплата: перевод по СБП на ${pay.phone} — скриншот оплаты прикрепляю`;
-    Modal.open(`
-      <div class="pay">
-        <h2 class="modal__title" id="modalTitle">Оплата заказа</h2>
-        <p class="pay__sum">К оплате: <b>${money(total)}</b></p>
-        <div class="pay__box">
-          <span class="pay__label">Перевод по СБП на номер</span>
-          <div class="pay__phone"><b>${esc(pay.phone)}</b><button type="button" class="btn btn--ghost btn--sm" id="payCopy">Скопировать</button></div>
-          ${pay.bank ? `<span class="pay__meta">Банк: ${esc(pay.bank)}</span>` : ''}
-          ${pay.name ? `<span class="pay__meta">Получатель: ${esc(pay.name)}</span>` : ''}
-        </div>
-        <ol class="pay__steps">
-          <li>Переведите <b>${money(total)}</b> на телефон: <b>${esc(pay.phone)}</b> через приложение банка.</li>
-          <li>Сделайте скриншот оплаты.</li>
-          <li>Нажмите кнопку ниже — откроется Telegram с вашим заказом. Прикрепите скриншот к сообщению и отправьте.</li>
-        </ol>
-        <p class="pay__note">Заказ отправляем только после оплаты.</p>
-        <div class="modal-actions">
-          <button type="button" class="btn btn--tg btn--lg" id="payDone">
-            <svg viewBox="0 0 24 24" class="btn__icon"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>Я оплатил(а) — отправить заказ
-          </button>
-          <button type="button" class="btn btn--ghost" id="payBack">Назад</button>
-        </div>
-      </div>`, { opener: $('#cartBtn') });
-    $('#payCopy').onclick = () => copy(pay.phone.replace(/\s/g, ''), 'Номер скопирован');
-    $('#payBack').onclick = () => $('#checkoutBtn').click();
-    $('#payDone').onclick = () => {
+      const text = orderText(data);
       copy(text);
       window.open(tgLink(text), '_blank', 'noopener');
-      finishOrder('Заказ сформирован! В открывшемся чате Telegram прикрепите скриншот оплаты и отправьте сообщение. Текст заказа также скопирован в буфер обмена.');
-    };
-  }
+      finishOrder('Заказ сформирован! Отправьте сообщение в открывшемся чате Telegram — там договоримся об оплате. Текст заказа также скопирован в буфер обмена.');
+    });
+  });
 
   function finishOrder(message) {
     cart = []; saveCart();

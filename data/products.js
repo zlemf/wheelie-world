@@ -7,12 +7,6 @@ window.STORE_CONFIG = {
   name: 'WHEELIE WORLD',
   telegram: 'wheelie_world',              // ник без @ → https://t.me/wheelie_world
   orderTelegram: 'w0rld_st0re',         // сюда приходят заказы (корзина, «Заказать в Telegram»)
-  // Оплата переводом по СБП (клиент платит до отправки заказа)
-  payment: {
-    phone: '',
-    bank: '',                             // например 'Т-Банк' — покажется клиенту
-    name: ''                              // имя получателя, как его видно при переводе
-  },
   instagram: 'https://instagram.com/world_store5',
   tiktok: 'https://www.tiktok.com/@wheelie_world1',
   currency: '₽',
