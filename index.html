@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WHEELIE WORLD</title>
+  <meta name="description" content="WHEELIE WORLD — интернет-магазин одежды: кофты, лонгсливы, джинсы, штаны, футболки, наклейки и брелки. Заказ в Telegram.">
+  <meta name="theme-color" content="#172b3c">
+  <link rel="canonical" href="https://wheelie-world.netlify.app/">
+  <meta property="og:url" content="https://wheelie-world.netlify.app/">
+
+  <!-- Open Graph / соцсети -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="WHEELIE WORLD">
+  <meta property="og:title" content="WHEELIE WORLD">
+  <meta property="og:description" content="Кофты, лонгсливы, джинсы, штаны, футболки, наклейки и брелки. Заказ в пару кликов через Telegram.">
+  <meta property="og:image" content="https://wheelie-world.netlify.app/assets/img/og-image.jpg">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://wheelie-world.netlify.app/assets/img/og-image.jpg">
+
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="apple-touch-icon" href="assets/img/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+
+  <link rel="preload" as="image" href="assets/img/logo.png">
+  <link rel="stylesheet" href="styles.css?v=10">
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ClothingStore","name":"WHEELIE WORLD","description":"Магазин одежды","image":"https://wheelie-world.netlify.app/assets/img/og-image.jpg","url":"https://wheelie-world.netlify.app/","sameAs":["https://t.me/wheelie_world","https://instagram.com/world_store5","https://www.tiktok.com/@wheelie_world1"]}
+  </script>
+
+  <script src="data/products.js?v=8" defer></script>
+  <script src="script.js?v=9" defer></script>
+</head>
+<body class="is-loading">
+
+  <!-- Загрузочный экран -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <img class="preloader__logo" src="assets/img/logo.png" alt="" width="200" height="160">
+    <div class="preloader__bar"><span></span></div>
+  </div>
+
+  <!-- Космический фон -->
+  <div class="space" aria-hidden="true">
+    <div class="space__base"></div>
+    <canvas class="space__stars" id="stars"></canvas>
+    <div class="space__beams" data-parallax="0.12">
+      <span class="beam beam--1"></span>
+      <span class="beam beam--2"></span>
+      <span class="beam beam--3"></span>
+      <span class="beam beam--4"></span>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+
+  <!-- ШАПКА -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <button class="icon-btn header__burger" id="burgerBtn" aria-label="Открыть меню" aria-controls="mobileMenu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <a href="#top" class="logo" aria-label="WHEELIE WORLD — на главную">
+        <img src="assets/img/logo.png" alt="WHEELIE WORLD" width="55" height="43">
+        <span class="logo__text">WHEELIE WORLD</span>
+      </a>
+
+      <nav class="header__nav" aria-label="Основное меню">
+        <a href="#catalog">Каталог</a>
+        <a href="#news">Новости</a>
+        <a href="#about">О нас</a>
+        <a href="#delivery">Доставка</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <form class="search" id="searchForm" role="search">
+        <label class="visually-hidden" for="searchInput">Поиск по каталогу</label>
+        <input class="search__input" id="searchInput" type="search" placeholder="Поиск товаров…" autocomplete="off">
+        <button class="icon-btn search__btn" id="searchToggle" type="button" aria-label="Поиск">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+      </form>
+
+      <div class="header__actions">
+        <button class="icon-btn" id="favBtn" aria-label="Избранное">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+          <span class="badge" id="favCount" hidden>0</span>
+        </button>
+        <button class="icon-btn" id="cartBtn" aria-label="Корзина">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.3 11.1a2 2 0 0 1-2 1.9H8.3a2 2 0 0 1-2-1.9z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="badge" id="cartCount" hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Мобильное меню -->
+  <aside class="drawer drawer--left" id="mobileMenu" aria-label="Меню" aria-hidden="true">
+    <div class="drawer__head">
+      <span class="drawer__title">Меню</span>
+      <button class="icon-btn" data-close aria-label="Закрыть меню"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <nav class="mobile-nav">
+      <a href="#catalog" data-close>Каталог</a>
+      <a href="#news" data-close>Новости</a>
+      <a href="#about" data-close>О нас</a>
+      <a href="#delivery" data-close>Доставка и оплата</a>
+      <a href="#contacts" data-close>Контакты</a>
+    </nav>
+    <p class="mobile-nav__label">Категории</p>
+    <div class="mobile-cats" id="mobileCats"></div>
+  </aside>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="container hero__inner">
+        <img class="hero__logo" src="assets/img/logo.png" alt="Логотип WHEELIE WORLD" width="468" height="366" fetchpriority="high" data-parallax="-0.08">
+        <h1 class="hero__title" id="heroTitle">WHEELIE WORLD</h1>
+        <div class="hero__cta">
+          <a href="#catalog" class="btn btn--primary btn--lg">Смотреть каталог</a>
+          <a href="#" class="btn btn--ghost btn--lg" data-telegram>
+            <svg viewBox="0 0 24 24" class="btn__icon"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>
+            Telegram
+          </a>
+        </div>
+        <ul class="hero__perks">
+          <li>🚀 Доставка по всей России</li>
+          <li>✅ Оригинальное качество</li>
+          <li>💬 Заказ в пару кликов</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- КАТЕГОРИИ -->
+    <section class="section" id="categories" aria-labelledby="catTitle">
+      <div class="container">
+        <h2 class="section__title reveal" id="catTitle">Категории</h2>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </section>
+
+    <!-- КАТАЛОГ -->
+    <section class="section" id="catalog" aria-labelledby="catalogTitle">
+      <div class="container">
+        <div class="catalog__head reveal">
+          <h2 class="section__title" id="catalogTitle">Каталог</h2>
+          <p class="catalog__count" id="resultCount" aria-live="polite"></p>
+        </div>
+
+        <div class="chips" id="catChips" role="tablist" aria-label="Категории"></div>
+
+        <div class="toolbar">
+          <label class="select">
+            <span class="visually-hidden">Сортировка</span>
+            <select id="sortSelect">
+              <option value="new">Новинки</option>
+              <option value="price-asc">Дешевле ↑</option>
+              <option value="price-desc">Дороже ↓</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="catalog__layout">
+
+          <div class="catalog__main">
+            <div class="product-grid" id="productGrid"></div>
+            <div class="empty soon" id="soonState" hidden>
+              <p class="soon__title">Скоро появится 🚀</p>
+              <p class="soon__text">Мы уже готовим эту коллекцию. Следите за новостями в Telegram и TikTok.</p>
+            </div>
+            <div class="empty" id="emptyState" hidden>
+              <p>Ничего не найдено 🪐</p>
+              <button class="btn btn--primary" id="emptyReset">Сбросить поиск</button>
+            </div>
+            <div class="catalog__more">
+              <button class="btn btn--glass" id="loadMore" hidden>Показать ещё</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- НОВОСТИ -->
+    <section class="section" id="news" aria-labelledby="newsTitle">
+      <div class="container">
+        <h2 class="section__title reveal" id="newsTitle">Новости</h2>
+        <article class="news-card news-card--photo glass reveal">
+          <div class="news-card__media">
+            <img src="assets/img/products/longsleeve-white-both.jpg" alt="Белый лонгслив Wheelie World — спереди и сзади" width="832" height="1222" loading="lazy" decoding="async">
+          </div>
+          <div class="news-card__body">
+            <time class="news-card__date" datetime="2026-12-17">17 декабря 2026</time>
+            <h3 class="news-card__title">Белые лонгсливы Wheelie World 🌍</h3>
+            <p class="news-card__text">Лонгслив Wheelie World создан для тех, кто держит точку баланса дольше, чем оба колеса на асфальте. Вещь для спотов, ночных стриткилов по городу и повседневной жизни внутри стрит-культуры — без лишнего пафоса, но с характером.</p>
+            <p class="news-card__text">Свободная посадка и длинный рукав не сковывают плечи и корпус, когда нужно ехать на заднем. 100% хлопок.</p>
+            <p class="news-card__price">2 290 ₽ · размеры S, M</p>
+            <a href="#catalog" class="btn btn--primary" data-cat="hoodies">Заказать лонгслив</a>
+          </div>
+        </article>
+        <article class="news-card glass reveal">
+          <div class="news-card__media">
+            <video width="1280" height="853" src="assets/video/news-stickers.mp4?v=4" poster="assets/img/news-stickers.jpg?v=4" controls muted playsinline preload="metadata"></video>
+          </div>
+          <div class="news-card__body">
+            <time class="news-card__date" datetime="2026-12-17">17 декабря 2026</time>
+            <h3 class="news-card__title">Новые наклейки 🔥</h3>
+            <p class="news-card__text">Вышли новые наклейки, которые реально помогают стантить. Закажи их и проверь сам.</p>
+            <a href="#catalog" class="btn btn--primary" data-cat="stickers">Заказать наклейки</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- О НАС -->
+    <section class="section" id="about" aria-labelledby="aboutTitle">
+      <div class="container about">
+        <div class="about__text reveal">
+          <h2 class="section__title" id="aboutTitle">О нас</h2>
+          <p>Wheelie World — это не просто слово, это состояние. Когда переднее колесо отрывается от земли, весь мир замирает. Ты, байк, дорога и баланс на заднем.</p>
+          <p>Уличная культура — это свобода, которую ты держишь на одном колесе. Кто не пробовал — не поймёт. Кто пробовал — уже заказывает одежду.</p>
+        </div>
+        <ul class="stats">
+          <li class="glass reveal stats__big"><b data-count="24">0</b><span>часа на ответ максимум</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ДОСТАВКА И ОПЛАТА -->
+    <section class="section" id="delivery" aria-labelledby="deliveryTitle">
+      <div class="container">
+        <h2 class="section__title reveal" id="deliveryTitle">Доставка и оплата</h2>
+        <div class="info-grid">
+          <article class="glass info-card reveal">
+            <div class="info-card__icon">🚚</div>
+            <h3>Доставка</h3>
+            <p>СДЭК и Почта России по всей стране — 2–7 дней. По городу курьером в день заказа.</p>
+          </article>
+          <article class="glass info-card reveal">
+            <div class="info-card__icon">💳</div>
+            <h3>Оплата</h3>
+            <p>Предоплата переводом по СБП при оформлении заказа. Заказ отправляем после оплаты.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- КОНТАКТЫ -->
+    <section class="section" id="contacts" aria-labelledby="contactsTitle">
+      <div class="container">
+        <div class="contacts glass reveal">
+          <h2 class="section__title" id="contactsTitle">Контакты</h2>
+          <p>Отвечаем каждый день с 10:00 до 22:00</p>
+          <div class="socials">
+            <a class="social social--tg" href="#" data-telegram target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>Telegram
+            </a>
+            <a class="social social--ig" href="#" data-instagram target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>Instagram
+            </a>
+            <a class="social social--tt" href="#" data-tiktok target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.4 4.6 5 4.8"/></svg>TikTok
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ФУТЕР -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#top" class="logo"><img src="assets/img/logo.png" alt="WHEELIE WORLD" width="70" height="55" loading="lazy"><span class="logo__text">WHEELIE WORLD</span></a>
+      </div>
+      <nav class="footer__col" aria-label="Категории">
+        <h3>Категории</h3>
+        <ul id="footerCats"></ul>
+      </nav>
+      <nav class="footer__col" aria-label="Информация">
+        <h3>Покупателям</h3>
+        <ul>
+          <li><a href="#news">Новости</a></li>
+          <li><a href="#about">О нас</a></li>
+          <li><a href="#delivery">Доставка и оплата</a></li>
+          <li><a href="#contacts">Контакты</a></li>
+        </ul>
+      </nav>
+      <div class="footer__col">
+        <h3>Контакты</h3>
+        <ul>
+          <li><a href="#" data-telegram target="_blank" rel="noopener">Telegram</a></li>
+          <li><a href="#" data-instagram target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="#" data-tiktok target="_blank" rel="noopener">TikTok</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer__copy">© <span id="year"></span> WHEELIE WORLD. Все права защищены.</p>
+  </footer>
+
+  <!-- КОРЗИНА -->
+  <aside class="drawer drawer--right" id="cartDrawer" aria-label="Корзина" aria-hidden="true">
+    <div class="drawer__head">
+      <span class="drawer__title">Корзина</span>
+      <button class="icon-btn" data-close aria-label="Закрыть корзину"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="drawer__body" id="cartItems"></div>
+    <div class="drawer__foot" id="cartFoot">
+      <div class="totals">
+        <div><span>Товары</span><span id="cartSubtotal">0 ₽</span></div>
+        <div class="totals__sum"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
+      </div>
+      <button class="btn btn--primary btn--block" id="checkoutBtn">Оформить заказ</button>
+      <p class="cart-contact">Заказы принимаем в Telegram: <a href="#" data-order-tg target="_blank" rel="noopener">@w0rld_st0re</a></p>
+    </div>
+  </aside>
+
+  <!-- ИЗБРАННОЕ -->
+  <aside class="drawer drawer--right" id="favDrawer" aria-label="Избранное" aria-hidden="true">
+    <div class="drawer__head">
+      <span class="drawer__title">Избранное</span>
+      <button class="icon-btn" data-close aria-label="Закрыть избранное"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="drawer__body" id="favItems"></div>
+  </aside>
+
+  <!-- МОДАЛЬНОЕ ОКНО (контент подставляется из script.js) -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__dialog glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="icon-btn modal__close" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="modal__content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+</body>
+</html>
