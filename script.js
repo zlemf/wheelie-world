@@ -16,6 +16,9 @@
   const money = n => n.toLocaleString('ru-RU') + ' ' + CFG.currency;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const byId = id => PRODUCTS.find(p => p.id === Number(id));
+  // step: товар продаётся наборами (наклейки — по 3 шт.), price — цена за набор
+  const stepOf = p => (p && p.step) || 1;
+  const lineSum = (p, qty) => Math.round(p.price * qty / stepOf(p));
   const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -60,6 +63,10 @@
   };
 
   let cart = store.get('ws_cart', []);   // [{ id, size, qty }]
+  cart = cart.filter(l => byId(l.id)).map(l => {
+    const st = stepOf(byId(l.id));
+    return { ...l, qty: Math.max(st, Math.ceil(l.qty / st) * st) };
+  });
   let favs = store.get('ws_fav', []);    // [id]
   try { localStorage.removeItem('ws_promo'); } catch { /* нет доступа */ }
   // убираем из сохранённого то, чего больше нет в каталоге
@@ -212,7 +219,7 @@
     if (action === 'quick') openQuick(p, actionEl);
     if (action === 'fav') toggleFav(p.id);
     if (action === 'add') {
-      if (p.sizes.length === 1) { addToCart(p.id, p.sizes[0], 1); flashAdded(actionEl); }
+      if (p.sizes.length === 1) { addToCart(p.id, p.sizes[0], stepOf(p)); flashAdded(actionEl); }
       else openSizePicker(p, actionEl, () => flashAdded(actionEl));
     }
   });
@@ -373,7 +380,8 @@
   /* ---------- Окно товара ---------- */
   function openProduct(p, opener) {
     let size = p.sizes.length === 1 ? p.sizes[0] : null;
-    let qty = 1;
+    const st = stepOf(p);
+    let qty = st;
     const fav = favs.includes(p.id);
     Modal.open(`
       <div class="product-modal">
@@ -394,7 +402,7 @@
             <span class="field-label">Количество</span>
             <div class="qty">
               <button type="button" id="pmMinus" aria-label="Меньше">−</button>
-              <output id="pmQty">1</output>
+              <output id="pmQty">${qty}</output>
               <button type="button" id="pmPlus" aria-label="Больше">+</button>
             </div>
           </div>
@@ -416,12 +424,12 @@
       $$('[data-photo]', root).forEach(b => b.setAttribute('aria-pressed', b === t));
     });
     const updTg = () => {
-      const text = `Здравствуйте! Хочу заказать:\n${p.name}${size ? `, размер ${size}` : ''}, ${qty} шт. — ${money(p.price * qty)}`;
+      const text = `Здравствуйте! Хочу заказать:\n${p.name}${size ? `, размер ${size}` : ''}, ${qty} шт. — ${money(lineSum(p, qty))}`;
       $('#pmTg').href = tgLink(text);
     };
     bindSizePicker($('#pmSizes', root), s => { size = s; $('#pmError').hidden = true; updTg(); });
-    $('#pmMinus').onclick = () => { qty = Math.max(1, qty - 1); $('#pmQty').textContent = qty; updTg(); };
-    $('#pmPlus').onclick = () => { qty = Math.min(20, qty + 1); $('#pmQty').textContent = qty; updTg(); };
+    $('#pmMinus').onclick = () => { qty = Math.max(st, qty - st); $('#pmQty').textContent = qty; updTg(); };
+    $('#pmPlus').onclick = () => { qty = Math.min(20 * st, qty + st); $('#pmQty').textContent = qty; updTg(); };
     $('#pmAdd').onclick = () => {
       if (!size) { $('#pmError').hidden = false; return; }
       addToCart(p.id, size, qty);
@@ -465,7 +473,7 @@
     bindSizePicker($('#qvSizes'), s => { size = s; $('#qvError').hidden = true; });
     $('#qvAdd').onclick = () => {
       if (!size) { $('#qvError').hidden = false; return; }
-      addToCart(p.id, size, 1);
+      addToCart(p.id, size, stepOf(p));
       Modal.close();
     };
     $('#qvMore').onclick = () => openProduct(p, opener);
@@ -488,7 +496,7 @@
     bindSizePicker($('#spSizes'), s => { size = s; $('#spError').hidden = true; });
     $('#spOk').onclick = () => {
       if (!size) { $('#spError').hidden = false; return; }
-      addToCart(p.id, size, 1);
+      addToCart(p.id, size, stepOf(p));
       Modal.close();
       onDone && onDone();
     };
@@ -539,7 +547,7 @@
     const p = byId(line.dataset.id);
     if (e.target.closest('[data-fav-remove]')) toggleFav(p.id);
     if (e.target.closest('[data-fav-cart]')) {
-      if (p.sizes.length === 1) addToCart(p.id, p.sizes[0], 1);
+      if (p.sizes.length === 1) addToCart(p.id, p.sizes[0], stepOf(p));
       else openSizePicker(p, $('#favBtn'));
     }
   });
@@ -549,9 +557,10 @@
      ========================================================= */
   function addToCart(id, size, qty) {
     const line = cart.find(l => l.id === id && l.size === size);
-    if (line) line.qty = Math.min(99, line.qty + qty); else cart.push({ id, size, qty });
-    saveCart();
     const p = byId(id);
+    const max = Math.floor(99 / stepOf(p)) * stepOf(p);
+    if (line) line.qty = Math.min(max, line.qty + qty); else cart.push({ id, size, qty });
+    saveCart();
     toast(`🛒 ${p.name}${size !== 'One Size' ? ` (${size})` : ''} — в корзине`, 'Открыть', () => $('#cartBtn').click());
   }
   function saveCart() {
@@ -561,7 +570,7 @@
   }
 
   function totals() {
-    const subtotal = cart.reduce((s, l) => s + byId(l.id).price * l.qty, 0);
+    const subtotal = cart.reduce((s, l) => s + lineSum(byId(l.id), l.qty), 0);
     return { subtotal, total: subtotal, count: cart.reduce((s, l) => s + l.qty, 0) };
   }
 
@@ -586,7 +595,7 @@
               <span>${l.qty}</span>
               <button type="button" data-q="1" aria-label="Больше">+</button>
             </div>
-            <b>${money(p.price * l.qty)}</b>
+            <b>${money(lineSum(p, l.qty))}</b>
             <button class="icon-btn line__remove" data-remove aria-label="Удалить"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
           </div>
         </div>
@@ -603,8 +612,10 @@
     const i = Number(lineEl.dataset.i);
     const q = e.target.closest('[data-q]');
     if (q) {
-      cart[i].qty += Number(q.dataset.q);
-      if (cart[i].qty < 1) cart.splice(i, 1);
+      const st = stepOf(byId(cart[i].id));
+      cart[i].qty += Number(q.dataset.q) * st;
+      if (cart[i].qty < st) cart.splice(i, 1);
+      else cart[i].qty = Math.min(cart[i].qty, Math.floor(99 / st) * st);
       saveCart();
     }
     if (e.target.closest('[data-remove]')) { cart.splice(i, 1); saveCart(); }
@@ -635,7 +646,7 @@
     const t = totals();
     const lines = cart.map((l, i) => {
       const p = byId(l.id);
-      return `${i + 1}. ${p.name} — размер ${l.size}, ${l.qty} шт. × ${money(p.price)}`;
+      return `${i + 1}. ${p.name} — размер ${l.size}, ${l.qty} шт. — ${money(lineSum(p, l.qty))}`;
     });
     return [
       '🛍 Заказ WHEELIE WORLD',
@@ -661,7 +672,7 @@
       <h2 class="modal__title" id="modalTitle">Оформление заказа</h2>
       <p class="modal__text">Заполните данные — заказ отправится нам в Telegram.</p>
       <div class="order-summary">
-        ${cart.map(l => { const p = byId(l.id); return `<div><span>${esc(p.name)} (${esc(l.size)}) × ${l.qty}</span><span>${money(p.price * l.qty)}</span></div>`; }).join('')}
+        ${cart.map(l => { const p = byId(l.id); return `<div><span>${esc(p.name)} (${esc(l.size)}) × ${l.qty}</span><span>${money(lineSum(p, l.qty))}</span></div>`; }).join('')}
         <div class="total"><span>Итого</span><span>${money(t.total)}</span></div>
       </div>
       <form class="form" id="orderForm" novalidate style="margin-top:14px">
